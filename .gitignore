@@ -1,28 +1,24 @@
-# Dependencies
-node_modules/
+# Build artifacts
+/target
+**/*.rs.bk
+Cargo.lock
 
-# Build output
-dist/
+# Local app data / portable mode / logs
+/zzjun4ai.*.desktop/
+/portable.flag
+*.log
+*.db
+*.db-wal
+*.db-shm
 
-# Rust build output
-src-tauri/target/
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
 
-# IDE
+# IDE & OS
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Env
-.env
-.env.local
-.env.*.local
-
-# Logs
-*.log
-npm-debug.log*

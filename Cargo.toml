@@ -1,0 +1,73 @@
+[package]
+name = "zzjun4ai-template-desktop"
+version = "0.1.0"
+edition = "2024"
+authors = ["zzjun4ai"]
+license = "MIT"
+publish = false
+
+[features]
+default = []
+# 可选：在 Windows 上降低小对象堆碎片
+mimalloc = ["dep:mimalloc"]
+# 可选：启用 gpui-kit 自动化 UI 驱动截图检查
+driver = ["gpui-kit/driver"]
+
+[dependencies]
+# ===== UI 与渲染引擎（统一入口 + gpui-fast 增量布局缓存） =====
+gpui-kit = { version = "1", features = ["gpui-fast"] }
+
+# ===== 异步运行时桥接（按需启用 feature，禁止 full） =====
+tokio = { version = "1", features = ["rt-multi-thread", "time", "fs", "io-util", "sync", "macros"] }
+futures-util = "0.3"
+
+# ===== 序列化与配置 =====
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# ===== 标准化目录与时间/ID =====
+directories = "6"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# ===== 本地数据库（静态内置 SQLite，低内存 PRAGMA 治理） =====
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# ===== WebDAV 统一抽象（Apache OpenDAL） =====
+opendal = { version = "0.52", default-features = false, features = ["services-webdav"] }
+
+# ===== 网络与 GitHub 选择性更新（统一 rustls，零 OpenSSL 依赖） =====
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+semver = "1"
+sha2 = "0.10"
+self-replace = "1.5"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# ===== 安全凭据（OS Keychain） =====
+keyring = "3"
+
+# ===== 错误处理与结构化日志 =====
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+
+# ===== 性能与可选分配器 =====
+mimalloc = { version = "0.1", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+# ===== 发布优化（高性能 + 低内存 + 小体积） =====
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.release-small]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
